@@ -63,6 +63,22 @@ summary { color: #7c203a; cursor: pointer; min-height: 44px; padding: 12px 0; wi
 footer { border-top: 1px solid #dcd9dd; padding-top: 18px; margin-top: 24px; }
 [hidden] { display: none !important; }
 
+.budget-section { margin-top: 24px; padding: 28px; background: white; border: 1px solid #dcd9dd; border-radius: 12px; }
+.budget-note { color: #666168; font-size: 14px; line-height: 1.5; margin-top: 8px; }
+#budget-summary { margin-top: 20px; padding: 16px; background: #f5f2f3; border-radius: 8px; }
+.budget-values { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.budget-values dt { color: #666168; font-size: 14px; }
+.budget-values dd { margin: 6px 0 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.budget-warning { margin-top: 10px; color: #7c203a; font-size: 14px; font-weight: 600; }
+.budget-warning:empty { display: none; }
+.budget-card { margin-top: 22px; border-top: 1px solid #dcd9dd; padding-top: 18px; min-width: 0; }
+.budget-card h3 { margin: 0 0 14px; font-size: 17px; overflow-wrap: anywhere; }
+.budget-form { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-top: 16px; }
+.budget-form .field { flex: 1 1 100%; }
+.budget-form label { overflow-wrap: anywhere; }
+.budget-form button { flex: 1 1 auto; }
+#budget-status { color: #276341; margin-top: 16px; overflow-wrap: anywhere; }
+
 @media (max-width: 600px) {
   main { padding: 24px 16px; }
   h1 { font-size: 34px; }
@@ -70,7 +86,7 @@ footer { border-top: 1px solid #dcd9dd; padding-top: 18px; margin-top: 24px; }
   .page-header p { margin-top: 6px; }
   .monthly-total { padding: 22px; display: block; }
   .totals { text-align: left; margin-top: 16px; font-size: 34px; }
-  .entry-section, .history-section { padding: 20px; }
+  .entry-section, .history-section, .budget-section { padding: 20px; }
   .form-grid { grid-template-columns: 1fr; }
   .form-footer { align-items: start; flex-direction: column; gap: 10px; }
   .form-footer button { width: 100%; }

@@ -17,7 +17,7 @@ h2 { font-size: 20px; font-weight: 650; }
 .monthly-total { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px; background: white; border: 1px solid #dcd9dd; border-radius: 16px; }
 .monthly-total h2 { font-size: 16px; font-weight: 500; }
 #month-label { margin-top: 6px; color: #666168; }
-.totals { color: #7c203a; min-width: 0; display: grid; gap: 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
+.totals { color: #047857; min-width: 0; display: grid; gap: 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
 #month-total-usd { font-size: .7em; }
 .entry-section { background: white; border: 1px solid #dcd9dd; border-radius: 12px; padding: 28px; margin-top: 24px; }
 .entry-section h2 { margin-bottom: 22px; }

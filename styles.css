@@ -30,11 +30,12 @@ input, select, textarea { width: 100%; min-width: 0; padding: 10px 12px; color: 
 input[type="date"] { appearance: none; }
 textarea { resize: vertical; display: block; }
 input::placeholder, textarea::placeholder { color: #706971; }
-button { padding: 10px 20px; border: 1px solid transparent; background: #7c203a; color: white; cursor: pointer; font-weight: 600; }
-button:hover { background: #60172c; }
+button { padding: 10px 20px; border: 1px solid transparent; background: #047857; color: white; cursor: pointer; font-weight: 600; }
+button:hover { background: #065f46; }
 button:disabled { cursor: not-allowed; opacity: .6; }
-.secondary { background: white; color: #7c203a; border-color: #d5b7c0; }
-.secondary:hover { background: #f8edf1; }
+.secondary { background: white; color: #047857; border-color: #6ee7b7; }
+.secondary:hover { background: #ecfdf5; }
+button:focus-visible { outline-color: #047857; }
 :focus-visible { outline: 3px solid #a34560; outline-offset: 3px; }
 [aria-invalid="true"] { border-color: #ad2536; }
 .error { color: #ad2536; font-size: 14px; line-height: 1.5; margin-top: 8px; }

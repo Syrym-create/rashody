@@ -44,7 +44,7 @@
     <p id="storage-error" class="error" role="alert" hidden></p>
     <section class="entry-section" aria-labelledby="entry-heading">
       <h2 id="entry-heading">Добавить трату</h2>
-      <form id="expense-form" novalidate>
+      <form id="expense-form" aria-labelledby="entry-heading" novalidate>
         <div class="form-grid">
           <div class="amount-fields">
             <div class="field">
@@ -88,7 +88,8 @@
           <textarea id="comment" name="comment" rows="2" placeholder="На что потратили?"></textarea>
         </div>
         <div class="form-footer">
-          <button type="submit">Добавить</button>
+          <button id="save-expense" type="submit">Добавить</button>
+          <button id="cancel-edit" type="button" class="secondary" hidden>Отмена</button>
           <p id="save-status" role="status"></p>
         </div>
       </form>

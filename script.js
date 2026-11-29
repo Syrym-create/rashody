@@ -8,6 +8,7 @@ let data = { categories: [...initialCategories], expenses: [] };
 let storageBlocked = false;
 let budgetMonth = "";
 let installmentMonth = "";
+let editingExpense = null;
 
 function allExpenses(source = data) {
   return [...(source.installments || []).map((entry) => ({
@@ -169,20 +170,73 @@ function render() {
       comment.textContent = expense.comment;
       item.append(comment);
     }
+    if (!expense.installment) {
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "secondary expense-edit";
+      edit.textContent = "Изменить";
+      edit.setAttribute("aria-label", `Изменить трату: ${expense.category}, ${money(expense.amount, expense.currency)}, ${date.textContent}`);
+      edit.disabled = storageBlocked;
+      edit.addEventListener("click", () => startExpenseEdit(expense));
+      item.append(edit);
+    }
     return item;
   }));
 }
 
+function clearExpenseErrors() {
+  ["amount", "currency", "category", "date", "new-category"].forEach((id) => fieldError(id, ""));
+}
+
+function startExpenseEdit(expense) {
+  if (storageBlocked || !data.expenses.includes(expense)) return;
+  editingExpense = expense;
+  byId("entry-heading").textContent = "Изменить трату";
+  byId("save-expense").textContent = "Сохранить";
+  byId("cancel-edit").hidden = false;
+  byId("currency").value = expense.currency;
+  byId("currency").dispatchEvent(new Event("change"));
+  byId("amount").value = money(expense.amount, expense.currency).replace(/ [₸$]$/, "");
+  byId("category").value = expense.category;
+  byId("date").value = expense.date;
+  byId("comment").value = expense.comment;
+  byId("save-status").textContent = "";
+  clearExpenseErrors();
+  byId("entry-heading").scrollIntoView({ block: "start" });
+  byId("amount").focus({ preventScroll: true });
+}
+
+function endExpenseEdit() {
+  editingExpense = null;
+  byId("entry-heading").textContent = "Добавить трату";
+  byId("save-expense").textContent = "Добавить";
+  byId("cancel-edit").hidden = true;
+  byId("amount").value = "";
+  byId("comment").value = "";
+  clearExpenseErrors();
+}
+
+byId("cancel-edit").addEventListener("click", () => {
+  endExpenseEdit();
+  byId("save-status").textContent = "";
+  byId("amount").focus();
+});
+
 expenseForm.addEventListener("submit", (event) => {
   event.preventDefault();
   byId("save-status").textContent = "";
+  const wasEditing = editingExpense !== null;
+  if (wasEditing && !data.expenses.includes(editingExpense)) {
+    byId("save-status").textContent = "Запись больше недоступна. Откройте её заново из списка.";
+    return;
+  }
   const currency = byId("currency").value;
   const amount = parseAmount(byId("amount").value, currency);
   const category = byId("category").value;
   const date = byId("date").value;
   const amountError = amount === null
     ? currency === "USD" ? "Введите положительную сумму в долларах, не более двух знаков после запятой." : "Введите положительную сумму в целых тенге, например 5 000."
-    : !Number.isSafeInteger(totals(allExpenses())[currency] + amount)
+    : !Number.isSafeInteger(totals(allExpenses().filter((expense) => expense !== editingExpense))[currency] + amount)
       ? "Сумма слишком велика для точного расчёта итога." : "";
   fieldError("amount", amountError);
   fieldError("currency", ["KZT", "USD"].includes(currency) ? "" : "Выберите валюту.");
@@ -193,12 +247,18 @@ expenseForm.addEventListener("submit", (event) => {
     firstInvalid.focus();
     return;
   }
-  const expense = { amount, currency, category, date, comment: byId("comment").value.trim() };
-  if (!save({ ...data, expenses: [expense, ...data.expenses] })) return;
-  byId("amount").value = "";
-  byId("comment").value = "";
+  const expense = { ...editingExpense, amount, currency, category, date, comment: byId("comment").value.trim() };
+  const expenses = wasEditing
+    ? data.expenses.map((item) => item === editingExpense ? expense : item)
+    : [expense, ...data.expenses];
+  if (!save({ ...data, expenses })) return;
+  if (wasEditing) endExpenseEdit();
+  else {
+    byId("amount").value = "";
+    byId("comment").value = "";
+  }
   render();
-  byId("save-status").textContent = "Трата добавлена";
+  byId("save-status").textContent = wasEditing ? "Трата изменена" : "Трата добавлена";
   byId("amount").focus();
 });
 

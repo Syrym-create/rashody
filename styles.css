@@ -69,6 +69,7 @@ summary { color: #7c203a; cursor: pointer; min-height: 44px; padding: 12px 0; wi
 .expense-amount { font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; max-width: 30ch; }
 .expense-date { color: #666168; font-size: 14px; }
 .expense-comment { grid-column: 1 / -1; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.expense-edit { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
 footer { border-top: 1px solid #dcd9dd; padding-top: 18px; margin-top: 24px; }
 [hidden] { display: none !important; }
 

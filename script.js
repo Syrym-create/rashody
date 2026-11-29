@@ -170,14 +170,15 @@ function render() {
       comment.textContent = expense.comment;
       item.append(comment);
     }
-    if (!expense.installment) {
+    if (!expense.installment || expense.date.slice(0, 7) === today.slice(0, 7)) {
       const edit = document.createElement("button");
       edit.type = "button";
       edit.className = "secondary expense-edit";
       edit.textContent = "Изменить";
-      edit.setAttribute("aria-label", `Изменить трату: ${expense.category}, ${money(expense.amount, expense.currency)}, ${date.textContent}`);
+      edit.setAttribute("aria-label", `${expense.installment ? "Изменить рассрочку" : `Изменить трату: ${expense.category}`}, ${money(expense.amount, expense.currency)}, ${date.textContent}`);
       edit.disabled = storageBlocked;
-      edit.addEventListener("click", () => startExpenseEdit(expense));
+      edit.addEventListener("click", () => expense.installment
+        ? startInstallmentEdit(expense.date.slice(0, 7)) : startExpenseEdit(expense));
       item.append(edit);
     }
     return item;
@@ -467,6 +468,27 @@ byId("export-excel").addEventListener("click", () => {
     if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
   }
 });
+
+function startInstallmentEdit(month) {
+  if (storageBlocked) return;
+  if (month !== localDate().slice(0, 7)) {
+    render();
+    byId("installment-status").textContent = "Начался новый месяц. Прошлые платежи доступны только для просмотра.";
+    return;
+  }
+  const entry = (data.installments || []).find((item) => item.month === month);
+  if (!entry) {
+    render();
+    byId("installment-status").textContent = "Этот платёж уже убран.";
+    return;
+  }
+  renderInstallment();
+  byId("installment-amount").value = money(entry.amount, "KZT").replace(/ ₸$/, "");
+  fieldError("installment-amount", "");
+  byId("installment-status").textContent = "";
+  byId("installment-heading").scrollIntoView({ block: "start" });
+  byId("installment-amount").focus({ preventScroll: true });
+}
 
 function renderInstallment() {
   const month = localDate().slice(0, 7);

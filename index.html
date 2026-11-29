@@ -25,6 +25,22 @@
       </div>
     </section>
 
+    <section class="installment-section" aria-labelledby="installment-heading">
+      <h2 id="installment-heading">Рассрочка</h2>
+      <p class="budget-note">Платёж за текущий месяц входит в общий итог и бюджет.</p>
+      <p id="installment-saved" aria-live="polite">Не задана</p>
+      <form id="installment-form" novalidate>
+        <div class="field">
+          <label for="installment-amount">Платёж за месяц, ₸</label>
+          <input id="installment-amount" type="text" inputmode="numeric" placeholder="15 000" aria-describedby="installment-amount-error">
+          <p id="installment-amount-error" class="error" role="alert" hidden></p>
+        </div>
+        <button type="submit">Сохранить</button>
+        <button id="remove-installment" type="button" class="secondary" disabled>Убрать</button>
+      </form>
+      <p id="installment-status" role="status"></p>
+    </section>
+
     <p id="storage-error" class="error" role="alert" hidden></p>
     <section class="entry-section" aria-labelledby="entry-heading">
       <h2 id="entry-heading">Добавить трату</h2>

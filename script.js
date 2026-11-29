@@ -7,6 +7,13 @@ const expenseForm = byId("expense-form");
 let data = { categories: [...initialCategories], expenses: [] };
 let storageBlocked = false;
 let budgetMonth = "";
+let installmentMonth = "";
+
+function allExpenses(source = data) {
+  return [...(source.installments || []).map((entry) => ({
+    amount: entry.amount, currency: "KZT", category: "Рассрочка", date: entry.date, comment: "", installment: true
+  })), ...source.expenses];
+}
 
 function localDate(date = new Date()) {
   return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -80,7 +87,15 @@ function load() {
       throw new Error("Invalid saved data");
     }
     parsed.expenses = parsed.expenses.map((expense) => ({ ...expense, currency: expense.currency === undefined ? "KZT" : expense.currency }));
-    if (!Object.values(totals(parsed.expenses)).every(Number.isSafeInteger)) throw new Error("Invalid saved total");
+    if (parsed.installments !== undefined && (!Array.isArray(parsed.installments) ||
+      !parsed.installments.every((entry, index, entries) => entry &&
+        typeof entry.month === "string" && validDate(`${entry.month}-01`) &&
+        typeof entry.date === "string" && validDate(entry.date) && entry.date.slice(0, 7) === entry.month &&
+        Number.isSafeInteger(entry.amount) && entry.amount > 0 &&
+        !entries.slice(0, index).some((other) => other.month === entry.month)))) {
+      throw new Error("Invalid saved installments");
+    }
+    if (!Object.values(totals(allExpenses(parsed))).every(Number.isSafeInteger)) throw new Error("Invalid saved total");
     if (parsed.budgets !== undefined && (!Array.isArray(parsed.budgets) ||
       !parsed.budgets.every((entry, index, entries) => entry &&
         typeof entry.month === "string" && validDate(`${entry.month}-01`) &&
@@ -108,8 +123,10 @@ function renderCategories(selected = byId("category").value) {
 
 function render() {
   const today = localDate();
+  const combined = allExpenses();
   byId("month-label").textContent = new Date().toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
-  renderTotals("month", data.expenses.filter((expense) => expense.date.slice(0, 7) === today.slice(0, 7)));
+  renderTotals("month", combined.filter((expense) => expense.date.slice(0, 7) === today.slice(0, 7)));
+  renderInstallment();
   renderBudget();
 
   const from = byId("period-from").value;
@@ -124,12 +141,12 @@ function render() {
   byId("period-to").setAttribute("aria-invalid", String(Boolean(invalidTo || reversed)));
   byId("period-summary").hidden = invalidPeriod || !(from || to);
 
-  const expenses = data.expenses.filter((expense) => invalidPeriod ||
+  const expenses = combined.filter((expense) => invalidPeriod ||
     ((!from || expense.date >= from) && (!to || expense.date <= to)))
     .sort((a, b) => b.date.localeCompare(a.date));
   renderTotals("period", expenses);
   byId("empty-state").hidden = expenses.length > 0;
-  byId("empty-state").textContent = data.expenses.length ? "За этот период трат нет" : "Пока нет трат";
+  byId("empty-state").textContent = combined.length ? "За этот период трат нет" : "Пока нет трат";
   byId("expense-list").replaceChildren(...expenses.map((expense) => {
     const item = document.createElement("li");
     item.className = "expense";
@@ -163,7 +180,7 @@ expenseForm.addEventListener("submit", (event) => {
   const date = byId("date").value;
   const amountError = amount === null
     ? currency === "USD" ? "Введите положительную сумму в долларах, не более двух знаков после запятой." : "Введите положительную сумму в целых тенге, например 5 000."
-    : !Number.isSafeInteger(totals(data.expenses)[currency] + amount)
+    : !Number.isSafeInteger(totals(allExpenses())[currency] + amount)
       ? "Сумма слишком велика для точного расчёта итога." : "";
   fieldError("amount", amountError);
   fieldError("currency", ["KZT", "USD"].includes(currency) ? "" : "Выберите валюту.");
@@ -233,6 +250,53 @@ document.querySelectorAll("[data-days]").forEach((button) => {
   });
 });
 
+function renderInstallment() {
+  const month = localDate().slice(0, 7);
+  const entry = (data.installments || []).find((item) => item.month === month);
+  if (installmentMonth !== month) {
+    installmentMonth = month;
+    byId("installment-amount").value = entry ? String(entry.amount) : "";
+    fieldError("installment-amount", "");
+    byId("installment-status").textContent = "";
+  }
+  byId("installment-saved").textContent = entry ? money(entry.amount, "KZT") : "Не задана";
+  byId("installment-form").querySelectorAll("input, button").forEach((field) => { field.disabled = storageBlocked; });
+  byId("remove-installment").disabled = storageBlocked || !entry;
+}
+
+function updateInstallment(remove = false) {
+  byId("installment-status").textContent = "";
+  const today = localDate();
+  const month = today.slice(0, 7);
+  if (installmentMonth !== month) {
+    render();
+    byId("installment-status").textContent = "Начался новый месяц. Укажите платёж заново.";
+    return;
+  }
+  const previous = (data.installments || []).find((entry) => entry.month === month);
+  const amount = remove ? null : parseAmount(byId("installment-amount").value, "KZT");
+  const installments = (data.installments || []).filter((entry) => entry.month !== month);
+  if (!remove) {
+    const message = amount === null ? "Введите положительную сумму в целых тенге, например 15 000."
+      : !Number.isSafeInteger(totals(allExpenses({ ...data, installments })).KZT + amount)
+        ? "Сумма слишком велика для точного расчёта итога." : "";
+    fieldError("installment-amount", message);
+    if (message) { byId("installment-amount").focus(); return; }
+    installments.unshift({ month, date: previous ? previous.date : today, amount });
+  }
+  if (!save({ ...data, installments })) return;
+  byId("installment-amount").value = remove ? "" : String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  fieldError("installment-amount", "");
+  render();
+  byId("installment-status").textContent = remove ? "Рассрочка убрана" : "Платёж сохранён";
+}
+
+byId("installment-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  updateInstallment();
+});
+byId("remove-installment").addEventListener("click", () => updateInstallment(true));
+
 function budgetValues(container, limit, spent) {
   const stats = document.createElement("dl");
   stats.className = "budget-values";
@@ -260,7 +324,7 @@ function renderBudget() {
   const rebuild = changedMonth || list.children.length !== data.categories.length;
   byId("budget-month").textContent = new Date().toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
   const entries = (data.budgets || []).filter((entry) => entry.month === month);
-  const expenses = data.expenses.filter((expense) => expense.currency === "KZT" && expense.date.slice(0, 7) === month);
+  const expenses = allExpenses().filter((expense) => expense.currency === "KZT" && expense.date.slice(0, 7) === month);
   const total = entries.reduce((sum, entry) => sum + entry.amount, 0);
   budgetValues(byId("budget-summary"), entries.length ? total : null, totals(expenses).KZT);
   if (rebuild) {
@@ -340,7 +404,7 @@ function renderBudget() {
   data.categories.forEach((category, index) => {
     const entry = entries.find((item) => item.category === category);
     budgetValues(byId(`budget-values-${index}`), entry ? entry.amount : null,
-      totals(expenses.filter((expense) => expense.category === category)).KZT);
+      totals(expenses.filter((expense) => !expense.installment && expense.category === category)).KZT);
     const card = list.children[index];
     card.querySelectorAll("input, button").forEach((field) => { field.disabled = storageBlocked; });
     card.querySelector('button[type="button"]').disabled = storageBlocked || !entry;

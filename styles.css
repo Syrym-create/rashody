@@ -2,7 +2,7 @@
   color-scheme: light;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #29252a;
-  background: #f3f3f3;
+  background: #f2e2c4;
   font-synthesis: none;
 }
 
@@ -19,7 +19,11 @@ h2 { font-size: 20px; font-weight: 650; }
 #month-label { margin-top: 6px; color: #666168; }
 .totals { color: #047857; min-width: 0; display: grid; gap: 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
 #month-total-usd { font-size: .7em; }
-.entry-section { background: white; border: 1px solid #dcd9dd; border-radius: 12px; padding: 28px; margin-top: 24px; }
+.entry-section, .installment-section { background: white; border: 1px solid #dcd9dd; border-radius: 12px; padding: 28px; margin-top: 24px; }
+.installment-section form { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+.installment-section .field { flex: 1 1 100%; }
+#installment-saved { margin-top: 12px; color: #047857; font-weight: 700; overflow-wrap: anywhere; }
+#installment-status { margin-top: 12px; color: #276341; }
 .entry-section h2 { margin-bottom: 22px; }
 .form-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 16px; }
 .amount-fields { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 8px; }
@@ -87,7 +91,7 @@ footer { border-top: 1px solid #dcd9dd; padding-top: 18px; margin-top: 24px; }
   .page-header p { margin-top: 6px; }
   .monthly-total { padding: 22px; display: block; }
   .totals { text-align: left; margin-top: 16px; font-size: 34px; }
-  .entry-section, .history-section, .budget-section { padding: 20px; }
+  .entry-section, .history-section, .budget-section, .installment-section { padding: 20px; }
   .form-grid { grid-template-columns: 1fr; }
   .form-footer { align-items: start; flex-direction: column; gap: 10px; }
   .form-footer button { width: 100%; }

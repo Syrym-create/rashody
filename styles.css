@@ -54,6 +54,10 @@ summary { color: #7c203a; cursor: pointer; min-height: 44px; padding: 12px 0; wi
 .history-section { margin-top: 24px; padding: 28px; background: white; border: 1px solid #dcd9dd; border-radius: 12px; }
 .section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
 .period-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.export-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.export-actions .budget-note { margin-top: 0; flex: 1 1 180px; }
+#export-status { margin-bottom: 12px; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+#export-status:empty { display: none; }
 .quick-periods { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .quick-periods button { flex: 1; padding-inline: 12px; white-space: nowrap; }
 #period-summary { margin-top: 20px; }

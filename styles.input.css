@@ -9,6 +9,9 @@
 @source "./script.js";
 
 @theme static {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
   --color-primary: #7c203a;
   --color-on-primary: #ffffff;
   --color-primary-container: #ffdadf;

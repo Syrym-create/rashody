@@ -7,25 +7,25 @@
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
-<body>
-  <main>
-    <header class="page-header">
+<body class="[overflow-wrap:anywhere] [&_button]:min-w-[44px] [&_input]:min-w-[44px] [&_select]:min-w-[44px] [&_textarea]:min-w-[44px]">
+  <main class="max-w-[850px]! p-[12px]! sm:p-[24px]! lg:max-w-[1120px]! lg:pt-[40px]!">
+    <header class="page-header flex! flex-col sm:flex-row sm:items-baseline!">
       <h1>Расходы</h1>
       <p>Личный учёт расходов</p>
     </header>
 
-    <section class="monthly-total" aria-labelledby="monthly-heading">
+    <section class="monthly-total flex! flex-col items-start! p-[16px]! sm:flex-row sm:items-center! sm:p-[24px]!" aria-labelledby="monthly-heading">
       <div>
         <h2 id="monthly-heading">Итог за текущий месяц</h2>
         <p id="month-label"></p>
       </div>
-      <div class="totals" aria-live="polite">
+      <div class="totals w-full sm:w-auto sm:max-w-[50%] text-left! sm:text-right!" aria-live="polite">
         <output id="month-total">0 ₸</output>
         <output id="month-total-usd">0,00 $</output>
       </div>
     </section>
 
-    <section class="installment-section" aria-labelledby="installment-heading">
+    <section class="installment-section p-[16px]! sm:p-[24px]!" aria-labelledby="installment-heading">
       <h2 id="installment-heading">Рассрочка</h2>
       <p class="budget-note">Платёж за текущий месяц входит в общий итог и бюджет.</p>
       <p id="installment-saved" aria-live="polite">Не задана</p>
@@ -42,10 +42,10 @@
     </section>
 
     <p id="storage-error" class="error" role="alert" hidden></p>
-    <section class="entry-section" aria-labelledby="entry-heading">
+    <section class="entry-section p-[16px]! sm:p-[24px]!" aria-labelledby="entry-heading">
       <h2 id="entry-heading">Добавить трату</h2>
       <form id="expense-form" aria-labelledby="entry-heading" novalidate>
-        <div class="form-grid">
+        <div class="form-grid grid-cols-1! md:grid-cols-2! lg:grid-cols-3!">
           <div class="amount-fields">
             <div class="field">
               <label for="amount">Сумма</label>
@@ -66,7 +66,7 @@
             <select id="category" name="category" required aria-describedby="category-error"></select>
             <p id="category-error" class="error" hidden></p>
           </div>
-          <div class="field">
+          <div class="field md:col-span-2 lg:col-span-1">
             <label for="date">Дата</label>
             <input id="date" name="date" type="date" required aria-describedby="date-error">
             <p id="date-error" class="error" hidden></p>
@@ -95,18 +95,18 @@
       </form>
     </section>
 
-    <section class="budget-section" aria-labelledby="budget-heading">
+    <section class="budget-section p-[16px]! sm:p-[24px]!" aria-labelledby="budget-heading">
       <h2 id="budget-heading">Бюджет месяца</h2>
       <p id="budget-month" class="budget-note"></p>
       <p class="budget-note">Бюджет в ₸. Траты в $ не учитываются.</p>
       <div id="budget-summary" aria-live="polite"></div>
       <p class="budget-note">Траты категорий без лимита тоже уменьшают общий остаток.</p>
-      <div id="budget-categories"></div>
+      <div id="budget-categories" class="grid grid-cols-1 gap-x-[24px] md:grid-cols-2 lg:gap-x-[32px]"></div>
       <p id="budget-status" role="status"></p>
     </section>
 
-    <section class="history-section" aria-labelledby="history-heading">
-      <div class="section-header">
+    <section class="history-section p-[16px]! sm:p-[24px]!" aria-labelledby="history-heading">
+      <div class="section-header flex-wrap">
         <h2 id="history-heading">Список трат</h2>
         <button id="reset-period" class="secondary" type="button">Все траты</button>
       </div>
@@ -115,7 +115,7 @@
         <p id="export-note" class="budget-note">Выгружаются траты за выбранный период</p>
       </div>
       <p id="export-status" role="status"></p>
-      <div class="period-fields">
+      <div class="period-fields grid-cols-1! sm:grid-cols-2!">
         <div class="field">
           <label for="period-from">С</label>
           <input id="period-from" type="date" aria-describedby="period-error">
@@ -125,7 +125,7 @@
           <input id="period-to" type="date" aria-describedby="period-error">
         </div>
       </div>
-      <div class="quick-periods" aria-label="Быстрый выбор периода">
+      <div class="quick-periods grid! grid-cols-2 sm:flex!" aria-label="Быстрый выбор периода">
         <button type="button" class="secondary" data-days="1">За сутки</button>
         <button type="button" class="secondary" data-days="7">7 дней</button>
         <button type="button" class="secondary" data-days="14">14 дней</button>

@@ -4,11 +4,134 @@
   .block {
     display: block;
   }
+  .flex\! {
+    display: flex !important;
+  }
+  .grid {
+    display: grid;
+  }
+  .grid\! {
+    display: grid !important;
+  }
   .hidden {
     display: none;
   }
+  .w-full {
+    width: 100%;
+  }
+  .max-w-\[850px\]\! {
+    max-width: 850px !important;
+  }
+  .grid-cols-1 {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+  .grid-cols-1\! {
+    grid-template-columns: repeat(1, minmax(0, 1fr)) !important;
+  }
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .flex-wrap {
+    flex-wrap: wrap;
+  }
+  .items-start\! {
+    align-items: flex-start !important;
+  }
+  .gap-x-\[24px\] {
+    column-gap: 24px;
+  }
+  .p-\[12px\]\! {
+    padding: 12px !important;
+  }
+  .p-\[16px\]\! {
+    padding: 16px !important;
+  }
+  .text-left\! {
+    text-align: left !important;
+  }
+  .\[overflow-wrap\:anywhere\] {
+    overflow-wrap: anywhere;
+  }
+  @media (width >= 640px) {
+    .sm\:flex\! {
+      display: flex !important;
+    }
+    .sm\:w-auto {
+      width: auto;
+    }
+    .sm\:max-w-\[50\%\] {
+      max-width: 50%;
+    }
+    .sm\:grid-cols-2\! {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .sm\:grid-cols-3\! {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    .sm\:flex-row {
+      flex-direction: row;
+    }
+    .sm\:items-baseline\! {
+      align-items: baseline !important;
+    }
+    .sm\:items-center\! {
+      align-items: center !important;
+    }
+    .sm\:p-\[24px\]\! {
+      padding: 24px !important;
+    }
+    .sm\:text-right\! {
+      text-align: right !important;
+    }
+  }
+  @media (width >= 768px) {
+    .md\:col-span-2 {
+      grid-column: span 2 / span 2;
+    }
+    .md\:grid-cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .md\:grid-cols-2\! {
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+  }
+  @media (width >= 1024px) {
+    .lg\:col-span-1 {
+      grid-column: span 1 / span 1;
+    }
+    .lg\:max-w-\[1120px\]\! {
+      max-width: 1120px !important;
+    }
+    .lg\:grid-cols-3\! {
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+    .lg\:gap-x-\[32px\] {
+      column-gap: 32px;
+    }
+    .lg\:pt-\[40px\]\! {
+      padding-top: 40px !important;
+    }
+  }
+  .\[\&_button\]\:min-w-\[44px\] button {
+    min-width: 44px;
+  }
+  .\[\&_input\]\:min-w-\[44px\] input {
+    min-width: 44px;
+  }
+  .\[\&_select\]\:min-w-\[44px\] select {
+    min-width: 44px;
+  }
+  .\[\&_textarea\]\:min-w-\[44px\] textarea {
+    min-width: 44px;
+  }
 }
 :root, :host {
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
   --color-primary: #7c203a;
   --color-on-primary: #ffffff;
   --color-primary-container: #ffdadf;

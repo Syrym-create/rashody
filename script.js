@@ -517,7 +517,7 @@ byId("remove-installment").addEventListener("click", () => updateInstallment(tru
 
 function budgetValues(container, limit, spent) {
   const stats = document.createElement("dl");
-  stats.className = "budget-values";
+  stats.className = "budget-values grid-cols-1! sm:grid-cols-3!";
   for (const [label, value] of [["Лимит", limit === null ? "Не задан" : money(limit, "KZT")],
     ["Потрачено", money(spent, "KZT")], ["Осталось", limit === null ? "—" : money(limit - spent, "KZT")]]) {
     const group = document.createElement("div");

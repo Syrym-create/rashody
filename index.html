@@ -139,6 +139,29 @@
       <p id="empty-state">Пока нет трат</p>
       <ul id="expense-list" aria-label="Траты"></ul>
     </section>
+    <section class="feedback-section p-[16px]! sm:p-[24px]!" aria-labelledby="feedback-heading">
+      <h2 id="feedback-heading">Обратная связь</h2>
+      <form id="feedback-form" novalidate>
+        <div class="field">
+          <label for="feedback-name">Имя</label>
+          <input id="feedback-name" name="name" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="feedback-contact">E-mail</label>
+          <input id="feedback-contact" name="email" type="email" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="feedback-phone">Номер</label>
+          <input id="feedback-phone" name="phone" type="tel" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="feedback-message">Сообщение</label>
+          <textarea id="feedback-message" name="message" rows="4"></textarea>
+        </div>
+        <button type="submit">Отправить</button>
+      </form>
+      <p id="feedback-status" role="status"></p>
+    </section>
     <footer>Данные сохраняются в этом браузере.</footer>
     <noscript><p class="error">Включите JavaScript, чтобы добавлять и просматривать траты.</p></noscript>
   </main>

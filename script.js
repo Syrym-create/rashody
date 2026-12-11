@@ -629,6 +629,13 @@ function renderBudget() {
   });
 }
 
+// Очищает форму обратной связи и показывает подтверждение без отправки данных.
+byId("feedback-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  event.currentTarget.reset();
+  byId("feedback-status").textContent = "Спасибо, сообщение получено";
+});
+
 load();
 renderCategories();
 byId("date").value = localDate();

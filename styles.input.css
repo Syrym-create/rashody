@@ -63,7 +63,13 @@ h2 { font-size: 20px; font-weight: 650; }
 #month-label { margin-top: 6px; color: #666168; }
 .totals { color: #047857; min-width: 0; display: grid; gap: 6px; font-size: clamp(26px, 4vw, 38px); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; text-align: right; }
 #month-total-usd { font-size: .7em; }
-.entry-section, .installment-section { background: white; border: 1px solid #dcd9dd; border-radius: 12px; padding: 28px; margin-top: 24px; }
+.entry-section, .installment-section, .feedback-section { background: white; border: 1px solid #dcd9dd; border-radius: 12px; padding: 28px; margin-top: 24px; }
+.feedback-section h2 { margin-bottom: 22px; }
+#feedback-form { display: grid; gap: 16px; }
+#feedback-form button { justify-self: start; background: var(--color-primary); }
+#feedback-form button:hover { background: var(--color-on-primary-container); }
+#feedback-status { margin-top: 16px; color: var(--color-primary); }
+#feedback-status:empty { display: none; }
 .installment-section form { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 .installment-section .field { flex: 1 1 100%; }
 #installment-saved { margin-top: 12px; color: #047857; font-weight: 700; overflow-wrap: anywhere; }

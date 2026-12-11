@@ -144,19 +144,23 @@
       <form id="feedback-form" novalidate>
         <div class="field">
           <label for="feedback-name">Имя</label>
-          <input id="feedback-name" name="name" type="text" autocomplete="name">
+          <input id="feedback-name" name="name" type="text" autocomplete="name" aria-describedby="feedback-name-error">
+          <p id="feedback-name-error" class="error" hidden></p>
         </div>
         <div class="field">
           <label for="feedback-contact">E-mail</label>
-          <input id="feedback-contact" name="email" type="email" autocomplete="email">
+          <input id="feedback-contact" name="email" type="email" autocomplete="email" aria-describedby="feedback-contact-error">
+          <p id="feedback-contact-error" class="error" hidden></p>
         </div>
         <div class="field">
           <label for="feedback-phone">Номер</label>
-          <input id="feedback-phone" name="phone" type="tel" autocomplete="tel">
+          <input id="feedback-phone" name="phone" type="tel" autocomplete="tel" aria-describedby="feedback-phone-error">
+          <p id="feedback-phone-error" class="error" hidden></p>
         </div>
         <div class="field">
           <label for="feedback-message">Сообщение</label>
-          <textarea id="feedback-message" name="message" rows="4"></textarea>
+          <textarea id="feedback-message" name="message" rows="4" aria-describedby="feedback-message-error"></textarea>
+          <p id="feedback-message-error" class="error" hidden></p>
         </div>
         <button type="submit">Отправить</button>
       </form>

@@ -629,12 +629,115 @@ function renderBudget() {
   });
 }
 
-// Очищает форму обратной связи и показывает подтверждение без отправки данных.
-byId("feedback-form").addEventListener("submit", (event) => {
+// Проверяет обязательность, длину и буквы в имени.
+function feedbackNameError(value) {
+  if (value === "") {
+    return "Введите имя.";
+  } else if ([...value].length > 80) {
+    return "Имя — не более 80 символов.";
+  } else if (!/^\p{L}+$/u.test(value)) {
+    return "Имя должно содержать только буквы.";
+  }
+  return "";
+}
+
+// Проверяет обязательность адреса почты, пробелы и формат домена.
+function feedbackEmailError(value) {
+  if (value === "") {
+    return "Введите e-mail.";
+  } else if (/\s/u.test(value)) {
+    return "E-mail не должен содержать пробелы.";
+  }
+  const parts = value.split("@");
+  const localPart = parts[0];
+  const domain = parts[1] || "";
+  const localPattern = /^[a-z0-9!#$%&'*+\-/=?^_`{|}~]+(?:\.[a-z0-9!#$%&'*+\-/=?^_`{|}~]+)*$/i;
+  const domainPattern = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/i;
+  if (parts.length !== 2 || !localPattern.test(localPart) || !domainPattern.test(domain)) {
+    return "Введите e-mail в формате test@example.com.";
+  }
+  return "";
+}
+
+// Проверяет обязательность номера, количество цифр и ведущий плюс.
+function feedbackPhoneError(value) {
+  if (value === "") {
+    return "Введите номер телефона.";
+  } else if (value.replace(/[^0-9]/g, "").length > 12) {
+    return "Номер — не более 12 цифр.";
+  } else if (!/^\+[0-9]{1,12}$/.test(value)) {
+    return "Введите номер: + и до 12 цифр.";
+  }
+  return "";
+}
+
+// Проверяет длину необязательного сообщения.
+function feedbackMessageError(value) {
+  if ([...value].length > 250) {
+    return "Сообщение — не более 250 символов.";
+  }
+  return "";
+}
+
+const feedbackFields = [
+  ["feedback-name", feedbackNameError],
+  ["feedback-contact", feedbackEmailError],
+  ["feedback-phone", feedbackPhoneError],
+  ["feedback-message", feedbackMessageError]
+];
+
+// Добавляет плюс перед допустимыми цифрами номера и сохраняет выделение.
+function maskFeedbackPhone(field) {
+  if (/^[0-9]{1,12}$/.test(field.value)) {
+    const selectionStart = field.selectionStart;
+    const selectionEnd = field.selectionEnd;
+    const selectionDirection = field.selectionDirection;
+    field.value = `+${field.value}`;
+    if (selectionStart !== null && selectionEnd !== null) {
+      field.setSelectionRange(selectionStart + 1, selectionEnd + 1, selectionDirection);
+    }
+  }
+}
+
+// Проверяет изменённое поле и убирает прежнее подтверждение формы.
+function updateFeedbackField(event) {
+  if (event.isComposing) return;
+  const field = event.target;
+  for (const [id, validate] of feedbackFields) {
+    if (field.id === id) {
+      if (id === "feedback-phone") {
+        maskFeedbackPhone(field);
+      }
+      fieldError(id, validate(field.value.trim()));
+      byId("feedback-status").textContent = "";
+      return;
+    }
+  }
+}
+
+// Проверяет все поля и подтверждает заполнение формы только без ошибок.
+function submitFeedback(event) {
   event.preventDefault();
-  event.currentTarget.reset();
-  byId("feedback-status").textContent = "Спасибо, сообщение получено";
-});
+  let firstInvalidId = "";
+  byId("feedback-status").textContent = "";
+  for (const [id, validate] of feedbackFields) {
+    const message = validate(byId(id).value.trim());
+    fieldError(id, message);
+    if (message !== "" && firstInvalidId === "") {
+      firstInvalidId = id;
+    }
+  }
+  if (firstInvalidId !== "") {
+    byId(firstInvalidId).focus();
+  } else {
+    event.currentTarget.reset();
+    byId("feedback-status").textContent = "Спасибо, сообщение получено";
+  }
+}
+
+byId("feedback-form").addEventListener("submit", submitFeedback);
+byId("feedback-form").addEventListener("input", updateFeedbackField);
+byId("feedback-form").addEventListener("compositionend", updateFeedbackField);
 
 load();
 renderCategories();

@@ -1,22 +1,22 @@
 ﻿import SpendCard from './components/SpendCard.jsx'
 
+import Header from './components/Header.jsx'
+
 const spends = [
   { id: 1, category: 'Еда', amount: 5000, date: '2026-12-12', comment: 'Продукты на неделю' },
   { id: 2, category: 'Такси', amount: 2500, date: '2026-12-13', comment: '' },
   { id: 3, category: 'Кафе', amount: 12000, date: '2026-12-14', comment: 'Ужин' },
+  { id: 4, category: 'Дом', amount: 3000, date: '2026-12-14', comment: 'Товары для дома' },
 ]
 
 // Показывает учебные траты карточками из одного массива.
 function App() {
   return (
     <>
-      <header className="mx-auto max-w-4xl px-4 pb-6 pt-10 sm:px-6 sm:pt-14">
-        <p className="mb-3 text-sm font-semibold text-burgundy">Личный учёт расходов</p>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-          Учёт расходов на React
-        </h1>
-        <p className="mt-3 text-base text-gray-600">Три примера трат за декабрь</p>
-      </header>
+      <Header
+        title="Учёт расходов на React"
+        subtitle="Четыре примера трат за декабрь"
+      />
       <main className="mx-auto max-w-4xl px-4 pb-10 sm:px-6">
         <section aria-labelledby="spends-heading">
           <h2 id="spends-heading" className="mb-4 text-lg font-semibold text-gray-900">Траты</h2>

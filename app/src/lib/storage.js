@@ -12,6 +12,7 @@ function validExpenses(records) {
   return records !== null && typeof records === 'object' && Array.isArray(records.categories) && Array.isArray(records.expenses)
     && initialCategories.every((category) => records.categories.includes(category))
     && records.categories.every((category) => typeof category === 'string' && category.trim() !== '')
+    && new Set(records.categories.map((category) => category.trim().toLocaleLowerCase('ru-RU'))).size === records.categories.length
     && records.expenses.every((expense) => expense !== null && typeof expense === 'object'
       && Number.isSafeInteger(expense.amount) && expense.amount > 0
       && records.categories.includes(expense.category) && validDate(expense.date)

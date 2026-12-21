@@ -1,12 +1,9 @@
-// Показывает шапку страницы с заголовком и подзаголовком из props.
+// Показывает название и назначение страницы из props.
 function Header({ title, subtitle }) {
   return (
-    <header className="mx-auto max-w-4xl px-4 pb-6 pt-10 sm:px-6 sm:pt-14">
-      <p className="mb-3 text-sm font-semibold text-burgundy">Личный учёт расходов</p>
-      <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
-        {title}
-      </h1>
-      <p className="mt-3 text-base text-gray-600">{subtitle}</p>
+    <header className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-8 sm:flex-row sm:items-baseline sm:justify-between sm:px-6 sm:pt-12">
+      <h1 className="text-4xl font-bold tracking-tight text-primary">{title}</h1>
+      <p className="text-sm text-muted-foreground">{subtitle}</p>
     </header>
   )
 }

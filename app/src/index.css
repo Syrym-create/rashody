@@ -12,7 +12,7 @@
   --color-popover: var(--card);
   --color-popover-foreground: var(--foreground);
   --color-primary: var(--primary);
-  --color-primary-foreground: #ffffff;
+  --color-primary-foreground: var(--primary-foreground);
   --color-secondary: #f5e9ed;
   --color-secondary-foreground: #7c203a;
   --color-muted: #f3f1f3;
@@ -36,6 +36,7 @@
     --foreground: #211a1d;
     --card: #ffffff;
     --primary: #7c203a;
+    --primary-foreground: #ffffff;
     --radius: 0.75rem;
     font-family: var(--font-sans);
     color-scheme: light;

@@ -125,7 +125,7 @@ function App() {
         <section aria-labelledby="spends-heading" className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <h2 id="spends-heading" className="text-xl font-semibold">Список трат</h2>
-            <Button ref={addButtonRef} id="add-expense" type="button" disabled={storage.blocked} aria-haspopup="dialog" aria-expanded={dialogOpen && !editingExpense}
+            <Button ref={addButtonRef} id="add-expense" type="button" size="xl" disabled={storage.blocked} aria-haspopup="dialog" aria-expanded={dialogOpen && !editingExpense}
               onClick={(event) => openExpense(null, event)}><PlusIcon aria-hidden="true" />Добавить трату</Button>
           </div>
           <SpendForm key={formSession} categories={storage.records.categories} expenses={expenses} onSave={saveExpense} onAddCategory={addCategory}

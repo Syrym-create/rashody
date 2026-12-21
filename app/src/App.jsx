@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PlusIcon } from 'lucide-react'
 import Header from './components/Header.jsx'
 import MonthlySummary from './components/MonthlySummary.jsx'
@@ -11,7 +11,7 @@ import ExportButton from './components/ExportButton.jsx'
 import FeedbackForm from './components/FeedbackForm.jsx'
 import { Button } from './components/ui/button.jsx'
 import { allExpenses, localDate } from './lib/expenses.js'
-import { readStorage, writeStorage } from './lib/storage.js'
+import { readStorage, subscribeStorage, writeStorage } from './lib/storage.js'
 import { filterExpenses, periodError } from './lib/period.js'
 import { useCurrentDate } from './lib/useCurrentDate.js'
 
@@ -32,41 +32,52 @@ function App() {
   const monthlyExpenses = expenses.filter((expense) => expense.date.slice(0, 7) === month)
   const visibleExpenses = filterExpenses(expenses, period)
 
+  // Сохраняет введённое и сообщение об ошибке при подтверждённом обновлении списка.
+  useEffect(() => subscribeStorage((incoming) => {
+    setStorage((previous) => ({ ...incoming,
+      error: incoming.blocked ? incoming.error : previous.blocked ? '' : previous.error,
+    }))
+  }), [])
+
   // Сохраняет новые данные и меняет экран только после успешной записи.
-  function saveRecords(records) {
+  async function saveRecords(records) {
     if (storage.blocked) return false
-    const error = writeStorage(records)
-    if (error) {
-      setStorage({ ...storage, error })
+    const result = await writeStorage(records, storage.source)
+    if (result.error) {
+      const current = result.source === undefined ? storage : readStorage(result.source)
+      setStorage({ ...current, error: current.blocked ? current.error : result.error })
       setStatus('')
       return false
     } else {
-      setStorage({ records, error: '', blocked: false })
+      setStorage(readStorage(result.source))
       return true
     }
   }
 
   // Заменяет выбранную запись или добавляет новую, сохраняя остальные настройки.
-  function saveExpense(expense) {
-    if (editingExpense && !storage.records.expenses.some((entry) => entry.id === editingExpense.id)) {
-      setStorage({ ...storage, error: 'Запись больше недоступна. Откройте её заново из списка.' })
-      return false
+  async function saveExpense(expense) {
+    if (editingExpense) {
+      const current = storage.records.expenses.find((entry) => entry.id === editingExpense.id)
+      if (!current || ['amount', 'currency', 'category', 'date', 'comment'].some((field) => current[field] !== editingExpense[field])) {
+        setStorage({ ...storage, error: 'Эта трата изменена в другой вкладке или больше недоступна. Введённое осталось в форме. Откройте актуальную запись заново.' })
+        return false
+      }
     }
     const nextExpense = { ...expense, id: editingExpense?.id ?? crypto.randomUUID() }
     const nextExpenses = editingExpense
       ? storage.records.expenses.map((entry) => entry.id === editingExpense.id ? nextExpense : entry)
       : [nextExpense, ...storage.records.expenses]
-    if (!saveRecords({ ...storage.records, expenses: nextExpenses })) return false
+    if (!await saveRecords({ ...storage.records, expenses: nextExpenses })) return false
     setDefaults({ currency: expense.currency, category: expense.category, date: expense.date })
     setStatus(editingExpense ? 'Трата изменена' : 'Трата добавлена')
     return true
   }
 
   // Сохраняет новую категорию или возвращает существующую без дубликата.
-  function addCategory(name) {
+  async function addCategory(name) {
     const existing = storage.records.categories.find((category) => category.toLocaleLowerCase('ru-RU') === name.toLocaleLowerCase('ru-RU'))
     if (existing) return existing
-    if (!saveRecords({ ...storage.records, categories: [...storage.records.categories, name] })) return null
+    if (!await saveRecords({ ...storage.records, categories: [...storage.records.categories, name] })) return null
     return name
   }
 
@@ -85,7 +96,7 @@ function App() {
   }
 
   // Сохраняет или удаляет лимит одной категории, не меняя другие месяцы.
-  function saveBudget(category, budgetMonth, amount) {
+  async function saveBudget(category, budgetMonth, amount) {
     if (localDate().slice(0, 7) !== budgetMonth) return false
     const remaining = (storage.records.budgets || []).filter((entry) => !(entry.month === budgetMonth && entry.category === category))
     const budgets = amount === null ? remaining : [...remaining, { month: budgetMonth, category, amount }]
@@ -93,7 +104,7 @@ function App() {
   }
 
   // Заменяет или удаляет платёж месяца, сохраняя дату первого сохранения.
-  function saveInstallment(installmentMonth, amount) {
+  async function saveInstallment(installmentMonth, amount) {
     if (localDate().slice(0, 7) !== installmentMonth) return false
     const previous = (storage.records.installments || []).find((entry) => entry.month === installmentMonth)
     const remaining = (storage.records.installments || []).filter((entry) => entry.month !== installmentMonth)

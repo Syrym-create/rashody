@@ -14,22 +14,35 @@ function BudgetCard({ category, month, limit, spent, otherTotal, onSave, disable
   const [amount, setAmount] = useState(limit === null ? '' : formatMoney(limit, 'KZT').replace(/ ₸$/, ''))
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
 
   // Сохраняет лимит только для месяца, которому принадлежит открытая форма.
-  function updateLimit(nextAmount) {
+  async function updateLimit(nextAmount) {
+    if (savingRef.current) return
     setStatus('')
     if (localDate().slice(0, 7) !== month) {
       setError('Начался новый месяц. Задайте лимит заново.')
-    } else if (onSave(category, month, nextAmount)) {
-      setAmount(nextAmount === null ? '' : formatMoney(nextAmount, 'KZT').replace(/ ₸$/, ''))
-      setError('')
-      setStatus(nextAmount === null ? 'Лимит убран' : 'Лимит сохранён')
+    } else {
+      savingRef.current = true
+      setSaving(true)
+      try {
+        if (await onSave(category, month, nextAmount)) {
+          setAmount(nextAmount === null ? '' : formatMoney(nextAmount, 'KZT').replace(/ ₸$/, ''))
+          setError('')
+          setStatus(nextAmount === null ? 'Лимит убран' : 'Лимит сохранён')
+        }
+      } finally {
+        savingRef.current = false
+        setSaving(false)
+      }
     }
   }
 
   // Проверяет положительный лимит и точность общего бюджета перед сохранением.
   function handleSubmit(event) {
     event.preventDefault()
+    if (savingRef.current) return
     const nextAmount = parseAmount(amount, 'KZT')
     const message = nextAmount === null ? 'Введите положительный лимит в целых тенге, например 10 000.'
       : !Number.isSafeInteger(otherTotal + nextAmount) ? 'Общий бюджет слишком велик для точного расчёта.' : ''
@@ -46,6 +59,7 @@ function BudgetCard({ category, month, limit, spent, otherTotal, onSave, disable
           <h3 className="font-semibold [overflow-wrap:anywhere]">{category}</h3>
           <BudgetValues limit={limit} spent={spent} />
           <form onSubmit={handleSubmit} noValidate className="grid gap-3">
+            <fieldset className="contents" disabled={disabled || saving}>
             <Label htmlFor={id} className="leading-snug [overflow-wrap:anywhere]">Лимит: {category}, ₸</Label>
             <Input ref={inputRef} id={id} name="limit" type="text" inputMode="numeric" placeholder="10 000" disabled={disabled}
               value={amount} onChange={(event) => { setAmount(event.target.value); setError(''); setStatus('') }}
@@ -55,6 +69,7 @@ function BudgetCard({ category, month, limit, spent, otherTotal, onSave, disable
               <Button type="submit" disabled={disabled}>Сохранить</Button>
               <Button type="button" variant="outline" disabled={disabled || limit === null} onClick={() => updateLimit(null)}>Убрать лимит</Button>
             </div>
+            </fieldset>
           </form>
           <p role="status" className="text-sm text-primary empty:hidden">{status}</p>
         </CardContent>

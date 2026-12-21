@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Button } from './ui/button.jsx'
 import { Input } from './ui/input.jsx'
 import { Label } from './ui/label.jsx'
@@ -19,9 +19,20 @@ function SpendForm({ categories, expenses, onSave, onAddCategory, disabled, stor
   const [categoryOpen, setCategoryOpen] = useState(false)
   const [newCategory, setNewCategory] = useState('')
   const [categoryStatus, setCategoryStatus] = useState('')
+  const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
   const amountRef = useRef(null)
   const categoryRef = useRef(null)
   const newCategoryRef = useRef(null)
+  const focusCategoryRef = useRef(false)
+
+  // Возвращает фокус к выбранной категории после завершения записи.
+  useLayoutEffect(() => {
+    if (!saving && focusCategoryRef.current) {
+      focusCategoryRef.current = false
+      categoryRef.current?.focus()
+    }
+  }, [saving])
 
   // Обновляет одно поле и убирает его прежнюю ошибку.
   function changeField(event) {
@@ -31,8 +42,9 @@ function SpendForm({ categories, expenses, onSave, onAddCategory, disabled, stor
   }
 
   // Проверяет поля и передаёт трату на сохранение без закрытия при ошибке.
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault()
+    if (savingRef.current) return
     const form = event.currentTarget
     const amount = parseAmount(fields.amount, fields.currency)
     const nextErrors = {}
@@ -50,28 +62,45 @@ function SpendForm({ categories, expenses, onSave, onAddCategory, disabled, stor
     const firstInvalid = ['amount', 'currency', 'category', 'date'].find((name) => nextErrors[name])
     if (firstInvalid) {
       form.elements.namedItem(firstInvalid).focus()
-    } else if (onSave({ ...fields, amount, comment: fields.comment.trim() })) {
-      setFields({ ...fields, amount: '', comment: '' })
-      onOpenChange(false)
+    } else {
+      savingRef.current = true
+      setSaving(true)
+      try {
+        if (await onSave({ ...fields, amount, comment: fields.comment.trim() })) {
+          setFields({ ...fields, amount: '', comment: '' })
+          onOpenChange(false)
+        }
+      } finally {
+        savingRef.current = false
+        setSaving(false)
+      }
     }
   }
 
   // Создаёт категорию или выбирает существующую, не отправляя форму траты.
-  function saveCategory() {
+  async function saveCategory() {
+    if (savingRef.current) return
     const name = newCategory.trim()
     setCategoryStatus('')
     if (name === '') {
       setErrors({ ...errors, newCategory: 'Введите название категории.' })
       newCategoryRef.current.focus()
     } else {
-      const saved = onAddCategory(name)
-      if (saved !== null) {
-        setFields({ ...fields, category: saved })
-        setErrors({ ...errors, newCategory: '', category: '' })
-        setNewCategory('')
-        setCategoryOpen(false)
-        setCategoryStatus('Категория выбрана')
-        categoryRef.current.focus()
+      savingRef.current = true
+      setSaving(true)
+      try {
+        const saved = await onAddCategory(name)
+        if (saved !== null) {
+          setFields({ ...fields, category: saved })
+          setErrors({ ...errors, newCategory: '', category: '' })
+          setNewCategory('')
+          setCategoryOpen(false)
+          setCategoryStatus('Категория выбрана')
+          focusCategoryRef.current = true
+        }
+      } finally {
+        savingRef.current = false
+        setSaving(false)
       }
     }
   }
@@ -85,7 +114,7 @@ function SpendForm({ categories, expenses, onSave, onAddCategory, disabled, stor
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(nextOpen) => { if (!savingRef.current) onOpenChange(nextOpen) }}>
       <DialogContent initialFocus={amountRef} finalFocus={returnFocus} className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
         <DialogHeader className="pr-12">
           <DialogTitle className="text-xl font-semibold">{editingExpense ? 'Изменить трату' : 'Добавить трату'}</DialogTitle>
@@ -93,6 +122,7 @@ function SpendForm({ categories, expenses, onSave, onAddCategory, disabled, stor
         </DialogHeader>
         {storageError && <p role="alert" className="text-sm text-destructive">{storageError}</p>}
         <form onSubmit={handleSubmit} noValidate className="grid min-w-0 gap-4">
+          <fieldset className="contents" disabled={disabled || saving}>
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5rem] gap-3">
             <div className="grid min-w-0 content-start gap-2">
               <Label htmlFor="spend-amount">Сумма</Label>
@@ -147,6 +177,7 @@ function SpendForm({ categories, expenses, onSave, onAddCategory, disabled, stor
             <DialogClose render={<Button type="button" variant="outline" />}>Отмена</DialogClose>
             <Button type="submit" disabled={disabled}>{editingExpense ? 'Сохранить' : 'Добавить'}</Button>
           </div>
+          </fieldset>
         </form>
       </DialogContent>
     </Dialog>

@@ -1,4 +1,5 @@
 import { allExpenses, initialCategories, totals, validDate } from './expenses.js'
+import { saveSharedStorage, subscribeSharedStorage } from './storage-channel.js'
 
 const storageKey = 'rashody'
 
@@ -39,10 +40,10 @@ function validBudgets(budgets, categories) {
 }
 
 // Читает совместимые данные, не перезаписывая отсутствующее или повреждённое хранилище.
-export function readStorage() {
+export function readStorage(source) {
   try {
-    const saved = localStorage.getItem(storageKey)
-    if (saved === null) return { records: emptyRecords(), error: '', blocked: false }
+    const saved = source === undefined ? localStorage.getItem(storageKey) : source
+    if (saved === null) return { records: emptyRecords(), source: saved, error: '', blocked: false }
     const parsed = JSON.parse(saved)
     if (!validExpenses(parsed) || !validInstallments(parsed.installments) || !validBudgets(parsed.budgets, parsed.categories)) {
       throw new Error('Invalid saved records')
@@ -57,21 +58,21 @@ export function readStorage() {
       }),
     }
     if (!Object.values(totals(allExpenses(records))).every(Number.isSafeInteger)) throw new Error('Invalid saved totals')
-    return { records, error: '', blocked: false }
+    return { records, source: saved, error: '', blocked: false }
   } catch {
     return {
-      records: emptyRecords(), blocked: true,
+      records: emptyRecords(), source, blocked: true,
       error: 'Не удалось прочитать сохранённые данные. Они не изменены. Добавление недоступно: проверьте разрешение браузера на хранение данных или восстановите сохранённые записи.',
     }
   }
 }
 
-// Записывает данные и возвращает понятную ошибку при отказе браузера.
-export function writeStorage(records) {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(records))
-    return ''
-  } catch {
-    return 'Не удалось сохранить данные. Проверьте свободное место и разрешение браузера на хранение данных. Введённое осталось в форме.'
-  }
+// Получает подтверждённую версию непосредственно от общего координатора вкладок.
+export function subscribeStorage(listener) {
+  return subscribeSharedStorage((source) => listener(readStorage(source)))
+}
+
+// Согласует версию перед записью, сохраняя расходы только в localStorage.
+export function writeStorage(records, expectedSource) {
+  return saveSharedStorage(records, expectedSource)
 }
